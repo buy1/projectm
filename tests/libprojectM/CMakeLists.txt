@@ -27,6 +27,7 @@ test_api_headers(TestMainAPIHeaders
         )
 
 add_executable(projectM-unittest
+        AspectCorrectionTest.cpp
         BeatSensitivityTest.cpp
         HLSLParserTest.cpp
         HLSLAlternateMultiplyTest.cpp
