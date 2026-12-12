@@ -89,8 +89,8 @@ PROJECTM_EXPORT double projectm_get_last_frame_time(projectm_handle instance);
  * These values are relative to the recent average loudness, so 1.0 is their neutral value. The sensitivity
  * multiplies their deviation from 1.0: 1.0 passes the detected values through unchanged, lower values make
  * presets react less, with 0.0 removing any reaction (all values stay at 1.0), and values above 1.0
- * exaggerate the reaction. As hard cuts are triggered by
- * changes in volume, the setting also affects how easily hard cuts happen.
+ * exaggerate the reaction. As hard cuts are triggered by changes in volume, the setting also affects
+ * how easily hard cuts happen.
  *
  * The value is clamped to the range 0.0 to 2.0. NaN is ignored and keeps the current setting.
  *
@@ -290,8 +290,9 @@ PROJECTM_EXPORT int32_t projectm_get_fps(projectm_handle instance);
 /**
  * @brief Enabled or disables aspect ratio correction in presets that support it.
  *
- * This sets a flag presets can use to aspect-correct rendered shapes, which otherwise would
- * be distorted if the viewport isn't exactly square.
+ * When enabled, presets aspect-correct rendered shapes, which otherwise would be distorted if
+ * the viewport isn't exactly square. When disabled, the aspect values presets see (aspectx and
+ * aspecty) are 1.0 and the output is stretched to fill the viewport.
  *
  * @param instance The projectM instance handle.
  * @param enabled True to enable aspect correction, false to disable it. Default: true
