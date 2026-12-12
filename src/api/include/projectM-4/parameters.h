@@ -84,10 +84,16 @@ PROJECTM_EXPORT double projectm_get_last_frame_time(projectm_handle instance);
 /**
  * @brief Sets the beat sensitivity.
  *
- * The beat sensitivity to be used.
+ * The beat sensitivity scales the beat detection values passed to presets (bass, mid, treb and vol,
+ * including their attenuated "_att" variants), and with them how strongly presets react to the audio.
+ * 1.0 passes the detected values through unchanged, lower values make presets react less, with 0.0
+ * removing any reaction, and values above 1.0 exaggerate the reaction. As hard cuts are triggered by
+ * changes in volume, the setting also affects how easily hard cuts happen.
+ *
+ * The value is clamped to the range 0.0 to 2.0. NaN is ignored and keeps the current setting.
  *
  * @param instance The projectM instance handle.
- * @param sensitivity The sensitivity setting. Default: 1.0
+ * @param sensitivity The sensitivity setting, from 0.0 to 2.0. Default: 1.0
  * @since 4.0.0
  */
 PROJECTM_EXPORT void projectm_set_beat_sensitivity(projectm_handle instance, float sensitivity);

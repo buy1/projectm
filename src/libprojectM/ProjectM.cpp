@@ -459,12 +459,12 @@ double ProjectM::GetFrameTime()
 
 void ProjectM::SetBeatSensitivity(float sensitivity)
 {
-    m_beatSensitivity = std::min(std::max(0.0f, sensitivity), 2.0f);
+    m_audioStorage.SetBeatSensitivity(sensitivity);
 }
 
 auto ProjectM::GetBeatSensitivity() const -> float
 {
-    return m_beatSensitivity;
+    return m_audioStorage.GetBeatSensitivity();
 }
 
 auto ProjectM::SoftCutDuration() const -> double

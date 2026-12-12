@@ -1,5 +1,7 @@
 #include "Audio/PCM.hpp"
 
+#include <algorithm>
+#include <cmath>
 #include <mutex>
 
 namespace libprojectM {
@@ -89,18 +91,34 @@ auto PCM::GetFrameAudioData() const -> FrameAudioData
     std::copy(m_spectrumL.begin(), m_spectrumL.begin() + SpectrumSamples, data.spectrumLeft.begin());
     std::copy(m_spectrumR.begin(), m_spectrumR.begin() + SpectrumSamples, data.spectrumRight.begin());
 
-    data.bass = m_bass.CurrentRelative();
-    data.mid = m_middles.CurrentRelative();
-    data.treb = m_treble.CurrentRelative();
+    // Beat sensitivity scales how strongly presets react to the detected loudness.
+    data.bass = m_bass.CurrentRelative() * m_beatSensitivity;
+    data.mid = m_middles.CurrentRelative() * m_beatSensitivity;
+    data.treb = m_treble.CurrentRelative() * m_beatSensitivity;
 
-    data.bassAtt = m_bass.AverageRelative();
-    data.midAtt = m_middles.AverageRelative();
-    data.trebAtt = m_treble.AverageRelative();
+    data.bassAtt = m_bass.AverageRelative() * m_beatSensitivity;
+    data.midAtt = m_middles.AverageRelative() * m_beatSensitivity;
+    data.trebAtt = m_treble.AverageRelative() * m_beatSensitivity;
 
     data.vol = (data.bass + data.mid + data.treb) * 0.333f;
     data.volAtt = (data.bassAtt + data.midAtt + data.trebAtt) * 0.333f;
 
     return data;
+}
+
+void PCM::SetBeatSensitivity(float sensitivity)
+{
+    if (std::isnan(sensitivity))
+    {
+        return;
+    }
+
+    m_beatSensitivity = std::min(std::max(MinBeatSensitivity, sensitivity), MaxBeatSensitivity);
+}
+
+auto PCM::GetBeatSensitivity() const -> float
+{
+    return m_beatSensitivity;
 }
 
 void PCM::UpdateSpectrum(const WaveformBuffer& waveformData, SpectrumBuffer& spectrumData)
