@@ -46,7 +46,7 @@ void projectMSDL::audioInputCallbackF32(void *userdata, unsigned char *stream, i
 //        printf("%X ", stream[i]);
     // stream is (i think) samples*channels floats (native byte order) of len BYTES
     if (app->_audioChannelsCount == 1)
-        projectm_pcm_add_float(app->_projectM, reinterpret_cast<float*>(stream), len/sizeof(float)/2, PROJECTM_MONO);
+        projectm_pcm_add_float(app->_projectM, reinterpret_cast<float*>(stream), len/sizeof(float), PROJECTM_MONO);
     else if (app->_audioChannelsCount == 2)
         projectm_pcm_add_float(app->_projectM, reinterpret_cast<float*>(stream), len/sizeof(float)/2, PROJECTM_STEREO);
     else {

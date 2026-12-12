@@ -77,12 +77,16 @@ int main(int argc, char *argv[]) {
     int status = mainLoop(&app);
 
     // cleanup
-    SDL_GL_DeleteContext(app->_openGlContext);
 #if !FAKE_AUDIO
     if (!app->wasapi) // not currently using WASAPI, so we need to endAudioCapture.
         app->endAudioCapture();
 #endif
+
+    // Destroying the app destroys the projectM instance, which needs the OpenGL context to free its
+    // resources, so the context must only be deleted afterwards.
+    SDL_GLContext openGlContext = app->_openGlContext;
     delete app;
+    SDL_GL_DeleteContext(openGlContext);
     
     return status;
 }
