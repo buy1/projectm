@@ -100,9 +100,11 @@ PROJECTM_EXPORT void projectm_set_preset_switch_failed_event_callback(projectm_h
  * If neither is provided (data is NULL and texture_id is 0), projectM will
  * attempt to load the texture from the filesystem.
  *
- * @warning When providing a texture_id, projectM takes ownership of the OpenGL texture
- *          and will delete it (via glDeleteTextures) when it is no longer needed. Do not
- *          delete the texture yourself or reuse the texture ID after passing it here.
+ * @warning When providing a texture_id, the application keeps ownership of the OpenGL texture.
+ *          projectM never deletes it (it does not call glDeleteTextures on it), so the
+ *          application is responsible for deleting it. The texture must stay valid for as long
+ *          as projectM may use it: projectM caches it and presets keep using it, so only delete
+ *          it after the projectM instance was destroyed with projectm_destroy().
  *
  * @since 4.2.0
  */
