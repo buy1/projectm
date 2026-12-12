@@ -63,13 +63,8 @@ void FinalComposite::LoadCompositeShader(const PresetState& presetState)
     {
         // Video echo OR gamma adjustment with random hue.
         m_videoEcho = std::make_unique<VideoEcho>(presetState);
-        if (presetState.brighten ||
-            presetState.darken ||
-            presetState.solarize ||
-            presetState.invert)
-        {
-            m_filters = std::make_unique<Filters>(presetState);
-        }
+        // Per-frame code can enable the filters at any time, so they're always created.
+        m_filters = std::make_unique<Filters>(presetState);
     }
 }
 
@@ -111,11 +106,8 @@ void FinalComposite::Draw(const PresetState& presetState, const PerFrameContext&
     else
     {
         // Apply old-school filters
-        m_videoEcho->Draw();
-        if (m_filters)
-        {
-            m_filters->Draw();
-        }
+        m_videoEcho->Draw(perFrameContext);
+        m_filters->Draw(perFrameContext);
     }
 
     Renderer::Shader::Unbind();

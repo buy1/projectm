@@ -2,6 +2,8 @@
 
 #include <Renderer/BlendMode.hpp>
 
+#include <cmath>
+
 namespace libprojectM {
 namespace MilkdropPreset {
 
@@ -13,8 +15,14 @@ VideoEcho::VideoEcho(const PresetState& presetState)
     m_echoMesh.SetVertexCount(4);
 }
 
-void VideoEcho::Draw()
+void VideoEcho::Draw(const PerFrameContext& perFrameContext)
 {
+    // Read the values after per-frame code was evaluated, as presets can change these on every frame.
+    auto const videoEchoZoom = static_cast<float>(*perFrameContext.echo_zoom);
+    auto const videoEchoAlpha = static_cast<float>(*perFrameContext.echo_alpha);
+    auto const videoEchoOrientation = EchoOrientationFromValue(*perFrameContext.echo_orient);
+    auto const gammaAdj = static_cast<float>(*perFrameContext.gamma);
+
     float const aspect = m_presetState.renderContext.viewportSizeX / static_cast<float>(m_presetState.renderContext.viewportSizeY * m_presetState.renderContext.invAspectY);
     float aspectMultX = 1.0f;
     float aspectMultY = 1.0f;
@@ -69,13 +77,13 @@ void VideoEcho::Draw()
         m_sampler.Bind(0);
     }
 
-    if (m_presetState.videoEchoAlpha > 0.001f)
+    if (videoEchoAlpha > 0.001f)
     {
-        DrawVideoEcho();
+        DrawVideoEcho(videoEchoZoom, videoEchoAlpha, videoEchoOrientation, gammaAdj);
     }
     else
     {
-        DrawGammaAdjustment();
+        DrawGammaAdjustment(gammaAdj);
     }
 
     Renderer::BlendMode::SetBlendActive(false);
@@ -89,13 +97,19 @@ void VideoEcho::Draw()
     }
 }
 
-void VideoEcho::DrawVideoEcho()
+auto VideoEcho::EchoOrientationFromValue(double value) -> int
 {
-    auto const videoEchoZoom = m_presetState.videoEchoZoom;
-    auto const videoEchoAlpha = m_presetState.videoEchoAlpha;
-    auto const videoEchoOrientation = m_presetState.videoEchoOrientation % 4;
-    auto const gammaAdj = m_presetState.gammaAdj;
+    if (!std::isfinite(value))
+    {
+        return 0;
+    }
 
+    auto const wrapped = static_cast<int>(std::fmod(std::trunc(value), 4.0));
+    return (wrapped + 4) % 4;
+}
+
+void VideoEcho::DrawVideoEcho(float videoEchoZoom, float videoEchoAlpha, int videoEchoOrientation, float gammaAdj)
+{
     Renderer::BlendMode::Set(true, Renderer::BlendMode::Function::One, Renderer::BlendMode::Function::Zero);
 
     for (int pass = 0; pass < 2; pass++)
@@ -176,7 +190,7 @@ void VideoEcho::DrawVideoEcho()
     }
 }
 
-void VideoEcho::DrawGammaAdjustment()
+void VideoEcho::DrawGammaAdjustment(float gammaAdj)
 {
     m_echoMesh.UVs().Set({{0.0f, 0.0f},
                           {1.0f, 0.0f},
@@ -185,7 +199,6 @@ void VideoEcho::DrawGammaAdjustment()
 
     Renderer::BlendMode::Set(true, Renderer::BlendMode::Function::One, Renderer::BlendMode::Function::Zero);
 
-    auto const gammaAdj = m_presetState.gammaAdj;
     int const redrawCount = static_cast<int>(gammaAdj - 0.0001f) + 1;
 
     for (int redraw = 0; redraw < redrawCount; redraw++)

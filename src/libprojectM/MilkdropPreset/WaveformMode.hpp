@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cmath>
+
 namespace libprojectM {
 namespace MilkdropPreset {
 
@@ -24,6 +26,30 @@ enum class WaveformMode : int
 
     Count                   //!< Always keep as last item! Used to wrap the mode value if it exceeds this value.
 };
+
+/**
+ * @brief Converts a (per-frame evaluated) wave mode value into a valid waveform mode.
+ *
+ * The value is truncated to an integer and wrapped into the range of available modes.
+ * Negative values wrap around from the end, non-finite values select the first mode.
+ *
+ * @param value The wave mode value, e.g. from the "wave_mode" per-frame variable.
+ * @return A valid waveform mode.
+ */
+inline auto WaveformModeFromValue(double value) -> WaveformMode
+{
+    constexpr int modeCount = static_cast<int>(WaveformMode::Count);
+
+    if (!std::isfinite(value))
+    {
+        return WaveformMode::Circle;
+    }
+
+    // Wrap in floating point first, so huge values can't overflow the integer conversion.
+    auto const wrapped = static_cast<int>(std::fmod(std::trunc(value), static_cast<double>(modeCount)));
+
+    return static_cast<WaveformMode>((wrapped + modeCount) % modeCount);
+}
 
 } // namespace MilkdropPreset
 } // namespace libprojectM

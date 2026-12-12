@@ -36,6 +36,7 @@ add_executable(projectM-unittest
         EquationCompileErrorTest.cpp
         MilkdropShaderCommentParsingTest.cpp
         PCMTest.cpp
+        PerFrameStateConversionTest.cpp
         PresetFileParserTest.cpp
         UtilsTest.cpp
         WaveformAlignerTest.cpp
