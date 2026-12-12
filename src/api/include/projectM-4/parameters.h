@@ -86,8 +86,10 @@ PROJECTM_EXPORT double projectm_get_last_frame_time(projectm_handle instance);
  *
  * The beat sensitivity scales the beat detection values passed to presets (bass, mid, treb and vol,
  * including their attenuated "_att" variants), and with them how strongly presets react to the audio.
- * 1.0 passes the detected values through unchanged, lower values make presets react less, with 0.0
- * removing any reaction, and values above 1.0 exaggerate the reaction. As hard cuts are triggered by
+ * These values are relative to the recent average loudness, so 1.0 is their neutral value. The sensitivity
+ * multiplies their deviation from 1.0: 1.0 passes the detected values through unchanged, lower values make
+ * presets react less, with 0.0 removing any reaction (all values stay at 1.0), and values above 1.0
+ * exaggerate the reaction. As hard cuts are triggered by
  * changes in volume, the setting also affects how easily hard cuts happen.
  *
  * The value is clamped to the range 0.0 to 2.0. NaN is ignored and keeps the current setting.

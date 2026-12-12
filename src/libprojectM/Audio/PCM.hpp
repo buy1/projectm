@@ -76,8 +76,9 @@ public:
      * @brief Sets the beat sensitivity applied to the beat detection values.
      *
      * The bass, mid, treb and vol values and their attenuated variants returned by GetFrameAudioData()
-     * are multiplied by this value. 1.0 passes the detected values through unchanged, lower values make
-     * presets react less to the audio, with 0.0 removing any reaction, and higher values exaggerate it.
+     * keep 1.0 as their neutral value, and their deviation from 1.0 is multiplied by this value. 1.0 passes
+     * the detected values through unchanged, lower values make presets react less to the audio, with 0.0
+     * removing any reaction (all values stay at 1.0), and higher values exaggerate it.
      *
      * The value is clamped to the range [0.0, 2.0]. NaN is ignored and keeps the current value.
      *
@@ -137,7 +138,7 @@ private:
     Loudness m_middles{Loudness::Band::Middles}; //!< Beat detection/volume for the "middles" band.
     Loudness m_treble{Loudness::Band::Treble};   //!< Beat detection/volume for the "treble" band.
 
-    float m_beatSensitivity{1.0f}; //!< Multiplier applied to the beat detection values.
+    float m_beatSensitivity{1.0f}; //!< Multiplier applied to the beat detection values' deviation from 1.0.
 };
 
 } // namespace Audio

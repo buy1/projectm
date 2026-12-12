@@ -91,14 +91,18 @@ auto PCM::GetFrameAudioData() const -> FrameAudioData
     std::copy(m_spectrumL.begin(), m_spectrumL.begin() + SpectrumSamples, data.spectrumLeft.begin());
     std::copy(m_spectrumR.begin(), m_spectrumR.begin() + SpectrumSamples, data.spectrumRight.begin());
 
-    // Beat sensitivity scales how strongly presets react to the detected loudness.
-    data.bass = m_bass.CurrentRelative() * m_beatSensitivity;
-    data.mid = m_middles.CurrentRelative() * m_beatSensitivity;
-    data.treb = m_treble.CurrentRelative() * m_beatSensitivity;
+    // Beat sensitivity scales the deviation from the neutral value 1.0, so steady audio always reports 1.0.
+    auto const applySensitivity = [this](float value) {
+        return 1.0f + (value - 1.0f) * m_beatSensitivity;
+    };
 
-    data.bassAtt = m_bass.AverageRelative() * m_beatSensitivity;
-    data.midAtt = m_middles.AverageRelative() * m_beatSensitivity;
-    data.trebAtt = m_treble.AverageRelative() * m_beatSensitivity;
+    data.bass = applySensitivity(m_bass.CurrentRelative());
+    data.mid = applySensitivity(m_middles.CurrentRelative());
+    data.treb = applySensitivity(m_treble.CurrentRelative());
+
+    data.bassAtt = applySensitivity(m_bass.AverageRelative());
+    data.midAtt = applySensitivity(m_middles.AverageRelative());
+    data.trebAtt = applySensitivity(m_treble.AverageRelative());
 
     data.vol = (data.bass + data.mid + data.treb) * 0.333f;
     data.volAtt = (data.bassAtt + data.midAtt + data.trebAtt) * 0.333f;

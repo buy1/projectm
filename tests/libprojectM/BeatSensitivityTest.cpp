@@ -44,16 +44,30 @@ void ExpectFinite(const FrameAudioData& data)
     }
 }
 
-void ExpectScaled(const FrameAudioData& reference, const FrameAudioData& scaled, float factor)
+/**
+ * Beat values are relative to the running average loudness, so 1.0 is neutral. The sensitivity must scale
+ * only the deviation from 1.0: expected = 1 + (reference - 1) * factor.
+ */
+void ExpectDeviationScaled(const FrameAudioData& reference, const FrameAudioData& scaled, float factor)
 {
-    EXPECT_FLOAT_EQ(scaled.bass, reference.bass * factor);
-    EXPECT_FLOAT_EQ(scaled.bassAtt, reference.bassAtt * factor);
-    EXPECT_FLOAT_EQ(scaled.mid, reference.mid * factor);
-    EXPECT_FLOAT_EQ(scaled.midAtt, reference.midAtt * factor);
-    EXPECT_FLOAT_EQ(scaled.treb, reference.treb * factor);
-    EXPECT_FLOAT_EQ(scaled.trebAtt, reference.trebAtt * factor);
-    EXPECT_FLOAT_EQ(scaled.vol, reference.vol * factor);
-    EXPECT_FLOAT_EQ(scaled.volAtt, reference.volAtt * factor);
+    EXPECT_FLOAT_EQ(scaled.bass - 1.0f, (reference.bass - 1.0f) * factor);
+    EXPECT_FLOAT_EQ(scaled.bassAtt - 1.0f, (reference.bassAtt - 1.0f) * factor);
+    EXPECT_FLOAT_EQ(scaled.mid - 1.0f, (reference.mid - 1.0f) * factor);
+    EXPECT_FLOAT_EQ(scaled.midAtt - 1.0f, (reference.midAtt - 1.0f) * factor);
+    EXPECT_FLOAT_EQ(scaled.treb - 1.0f, (reference.treb - 1.0f) * factor);
+    EXPECT_FLOAT_EQ(scaled.trebAtt - 1.0f, (reference.trebAtt - 1.0f) * factor);
+}
+
+void ExpectNeutral(const FrameAudioData& data)
+{
+    for (float value : {data.bass, data.bassAtt, data.mid, data.midAtt, data.treb, data.trebAtt})
+    {
+        EXPECT_FLOAT_EQ(value, 1.0f);
+    }
+
+    // vol is the average of bass, mid and treb, computed with a 0.333 factor.
+    EXPECT_NEAR(data.vol, 1.0f, 0.002f);
+    EXPECT_NEAR(data.volAtt, 1.0f, 0.002f);
 }
 
 /**
@@ -90,7 +104,13 @@ TEST_F(BeatSensitivityTest, DefaultPassesBeatValuesThrough)
     ExpectFinite(data);
 
     pcm.SetBeatSensitivity(1.0f);
-    ExpectScaled(data, pcm.GetFrameAudioData(), 1.0f);
+    auto const unchanged = pcm.GetFrameAudioData();
+    EXPECT_FLOAT_EQ(unchanged.bass, data.bass);
+    EXPECT_FLOAT_EQ(unchanged.bassAtt, data.bassAtt);
+    EXPECT_FLOAT_EQ(unchanged.mid, data.mid);
+    EXPECT_FLOAT_EQ(unchanged.treb, data.treb);
+    EXPECT_FLOAT_EQ(unchanged.vol, data.vol);
+    EXPECT_FLOAT_EQ(unchanged.volAtt, data.volAtt);
 }
 
 TEST_F(BeatSensitivityTest, ReducedSensitivityLowersBeatValues)
@@ -101,8 +121,9 @@ TEST_F(BeatSensitivityTest, ReducedSensitivityLowersBeatValues)
     EXPECT_FLOAT_EQ(pcm.GetBeatSensitivity(), 0.5f);
 
     auto const data = pcm.GetFrameAudioData();
-    ExpectScaled(reference, data, 0.5f);
+    ExpectDeviationScaled(reference, data, 0.5f);
     EXPECT_LT(data.bass, reference.bass);
+    EXPECT_GT(data.bass, 1.0f);
     ExpectFinite(data);
 }
 
@@ -114,7 +135,7 @@ TEST_F(BeatSensitivityTest, BoostedSensitivityRaisesBeatValues)
     EXPECT_FLOAT_EQ(pcm.GetBeatSensitivity(), 2.0f);
 
     auto const data = pcm.GetFrameAudioData();
-    ExpectScaled(reference, data, 2.0f);
+    ExpectDeviationScaled(reference, data, 2.0f);
     EXPECT_GT(data.bass, reference.bass);
     ExpectFinite(data);
 }
@@ -124,19 +145,16 @@ TEST_F(BeatSensitivityTest, ZeroSensitivityRemovesAnyReaction)
     pcm.SetBeatSensitivity(0.0f);
     EXPECT_FLOAT_EQ(pcm.GetBeatSensitivity(), 0.0f);
 
+    // No reaction means the neutral value 1.0, not 0.0, so presets dividing by bass stay finite.
     auto data = pcm.GetFrameAudioData();
     ExpectFinite(data);
-    for (float value : {data.bass, data.bassAtt, data.mid, data.midAtt, data.treb, data.trebAtt, data.vol, data.volAtt})
-    {
-        EXPECT_FLOAT_EQ(value, 0.0f);
-    }
+    ExpectNeutral(data);
 
     // Further frames, including loud ones, still produce no reaction and no NaN/Inf.
     RenderAudioFrames(pcm, frame, 10, 1.0f);
     data = pcm.GetFrameAudioData();
     ExpectFinite(data);
-    EXPECT_FLOAT_EQ(data.bass, 0.0f);
-    EXPECT_FLOAT_EQ(data.vol, 0.0f);
+    ExpectNeutral(data);
 }
 
 TEST_F(BeatSensitivityTest, DoesNotChangeWaveformOrSpectrum)
@@ -159,7 +177,7 @@ TEST_F(BeatSensitivityTest, ChangingSensitivityDoesNotAffectBeatDetectionState)
     // Changing the sensitivity only scales the output, so switching back restores the exact values.
     pcm.SetBeatSensitivity(0.0f);
     pcm.SetBeatSensitivity(1.0f);
-    ExpectScaled(reference, pcm.GetFrameAudioData(), 1.0f);
+    ExpectDeviationScaled(reference, pcm.GetFrameAudioData(), 1.0f);
 }
 
 TEST(BeatSensitivity, ValuesAreClampedToValidRange)
@@ -200,9 +218,7 @@ TEST(BeatSensitivity, SilenceStaysFiniteAtAllSensitivities)
         auto const data = pcm.GetFrameAudioData();
         ExpectFinite(data);
 
-        // Silence reports neutral values (1.0), scaled by the sensitivity.
-        EXPECT_FLOAT_EQ(data.bass, sensitivity);
-        EXPECT_FLOAT_EQ(data.mid, sensitivity);
-        EXPECT_FLOAT_EQ(data.treb, sensitivity);
+        // Silence reports the neutral value 1.0 at every sensitivity.
+        ExpectNeutral(data);
     }
 }
