@@ -103,5 +103,5 @@ html_context = {
 # "projectm_doxygen" target (see BUILD_DOCS in docs/building.rst).
 breathe_projects = {"projectm_doxygen": os.environ.get(
     "PROJECTM_DOXYGEN_XML", os.path.abspath(os.path.join(
-        os.path.dirname(__file__), "..", "build", "projectm_doxygen", "xml")))}
+        os.path.dirname(__file__), "..", "build", "xml")))}
 breathe_default_project = 'projectm_doxygen'
