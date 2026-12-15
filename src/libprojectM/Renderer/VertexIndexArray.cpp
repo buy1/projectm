@@ -96,14 +96,15 @@ void VertexIndexArray::Update()
         return;
     }
 
-    if (m_veabSize == m_indices.size())
+    const auto byteSize = static_cast<GLsizeiptr>(sizeof(uint32_t) * m_indices.size());
+    if (m_vboUsage == VertexBufferUsage::StreamDraw || m_veabSize != m_indices.size())
     {
-        glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0, static_cast<GLsizei>(sizeof(uint32_t) * m_indices.size()), m_indices.data());
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER, byteSize, m_indices.data(), VertexBufferUsageToGL(m_vboUsage));
+        m_veabSize = m_indices.size();
     }
     else
     {
-        glBufferData(GL_ELEMENT_ARRAY_BUFFER, static_cast<GLsizei>(sizeof(uint32_t) * m_indices.size()), m_indices.data(), VertexBufferUsageToGL(m_vboUsage));
-        m_veabSize = m_indices.size();
+        glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0, byteSize, m_indices.data());
     }
 }
 
