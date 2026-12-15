@@ -60,14 +60,10 @@ void ExpectDeviationScaled(const FrameAudioData& reference, const FrameAudioData
 
 void ExpectNeutral(const FrameAudioData& data)
 {
-    for (float value : {data.bass, data.bassAtt, data.mid, data.midAtt, data.treb, data.trebAtt})
+    for (float value : {data.bass, data.bassAtt, data.mid, data.midAtt, data.treb, data.trebAtt, data.vol, data.volAtt})
     {
-        EXPECT_FLOAT_EQ(value, 1.0f);
+        EXPECT_EQ(value, 1.0f);
     }
-
-    // vol is the average of bass, mid and treb, computed with a 0.333 factor.
-    EXPECT_NEAR(data.vol, 1.0f, 0.002f);
-    EXPECT_NEAR(data.volAtt, 1.0f, 0.002f);
 }
 
 /**

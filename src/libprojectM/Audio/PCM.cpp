@@ -104,8 +104,8 @@ auto PCM::GetFrameAudioData() const -> FrameAudioData
     data.midAtt = applySensitivity(m_middles.AverageRelative());
     data.trebAtt = applySensitivity(m_treble.AverageRelative());
 
-    data.vol = (data.bass + data.mid + data.treb) * 0.333f;
-    data.volAtt = (data.bassAtt + data.midAtt + data.trebAtt) * 0.333f;
+    data.vol = (data.bass + data.mid + data.treb) / 3.0f;
+    data.volAtt = (data.bassAtt + data.midAtt + data.trebAtt) / 3.0f;
 
     return data;
 }

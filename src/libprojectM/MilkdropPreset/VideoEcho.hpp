@@ -33,8 +33,6 @@ public:
 private:
     void DrawVideoEcho(float videoEchoZoom, float videoEchoAlpha, int videoEchoOrientation, float gammaAdj);
 
-    void DrawGammaAdjustment(float gammaAdj);
-
     const PresetState& m_presetState; //!< The global preset state.
 
     std::array<std::array<float, 3>, 4> m_shade; // !< Random, changing color values for the four corners

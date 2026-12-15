@@ -32,7 +32,6 @@ void VideoEcho::Draw(const PerFrameContext& perFrameContext)
                                {-fOnePlusInvWidth * aspectMultX, -fOnePlusInvHeight},
                                {fOnePlusInvWidth * aspectMultX, -fOnePlusInvHeight}});
 
-    auto& colors = m_echoMesh.Colors();
     for (int i = 0; i < 4; i++)
     {
         auto const indexFloat = static_cast<float>(i);
@@ -47,11 +46,6 @@ void VideoEcho::Draw(const PerFrameContext& perFrameContext)
             m_shade[i][k] /= max;
             m_shade[i][k] = 0.5f + 0.5f * m_shade[i][k];
         }
-
-        colors[i] = {m_shade[i][0],
-                     m_shade[i][1],
-                     m_shade[i][2],
-                     1.0f};
     }
 
     auto shader = m_presetState.texturedShader.lock();
@@ -66,14 +60,7 @@ void VideoEcho::Draw(const PerFrameContext& perFrameContext)
         m_sampler.Bind(0);
     }
 
-    if (videoEchoAlpha > 0.001f)
-    {
-        DrawVideoEcho(videoEchoZoom, videoEchoAlpha, videoEchoOrientation, gammaAdj);
-    }
-    else
-    {
-        DrawGammaAdjustment(gammaAdj);
-    }
+    DrawVideoEcho(videoEchoZoom, videoEchoAlpha, videoEchoOrientation, gammaAdj);
 
     Renderer::BlendMode::SetBlendActive(false);
     Renderer::Mesh::Unbind();
@@ -101,7 +88,12 @@ void VideoEcho::DrawVideoEcho(float videoEchoZoom, float videoEchoAlpha, int vid
 {
     Renderer::BlendMode::Set(true, Renderer::BlendMode::Function::One, Renderer::BlendMode::Function::Zero);
 
-    for (int pass = 0; pass < 2; pass++)
+    bool const echoEnabled = videoEchoAlpha > 0.001f;
+    float const alpha = echoEnabled ? videoEchoAlpha : 0.0f;
+    int const passCount = echoEnabled ? 2 : 1;
+    int const redrawCount = gammaAdj > 1.0f ? static_cast<int>(gammaAdj - 0.0001f) + 1 : 1;
+
+    for (int pass = 0; pass < passCount; pass++)
     {
         float const zoom = (pass == 0) ? 1.0f : videoEchoZoom;
 
@@ -129,94 +121,34 @@ void VideoEcho::DrawVideoEcho(float videoEchoZoom, float videoEchoAlpha, int vid
             }
         }
 
-        float const mix = (pass == 1) ? videoEchoAlpha : 1.0f - videoEchoAlpha;
-        for (int vertex = 0; vertex < 4; vertex++)
+        float const mix = (pass == 1) ? alpha : 1.0f - alpha;
+        for (int redraw = 0; redraw < redrawCount; redraw++)
         {
-            m_echoMesh.Colors()[vertex] = {
-                mix * m_shade[vertex][0],
-                mix * m_shade[vertex][1],
-                mix * m_shade[vertex][2],
-                1.0f};
-        }
-
-        m_echoMesh.Update();
-        m_echoMesh.Draw();
-
-        if (pass == 0)
-        {
-            Renderer::BlendMode::SetBlendFunction(Renderer::BlendMode::Function::One, Renderer::BlendMode::Function::One);
-        }
-
-        if (gammaAdj > 0.001f)
-        {
-            int const redrawCount = static_cast<int>(gammaAdj - 0.0001f);
-
-            for (int redraw = 0; redraw < redrawCount; redraw++)
+            float const gamma = redraw == redrawCount - 1 ? gammaAdj - static_cast<float>(redraw) : 1.0f;
+            float const weight = gamma * mix;
+            for (int vertex = 0; vertex < 4; vertex++)
             {
-                float gamma;
-                if (redraw == redrawCount - 1)
-                {
-                    gamma = gammaAdj - static_cast<float>(static_cast<int>(gammaAdj - 0.0001f));
-                }
-                else
-                {
-                    gamma = 1.0f;
-                }
-
-                for (int vertex = 0; vertex < 4; vertex++)
-                {
-                    m_echoMesh.Colors()[vertex] = {
-                        gamma * mix * m_shade[vertex][0],
-                        gamma * mix * m_shade[vertex][1],
-                        gamma * mix * m_shade[vertex][2],
-                        1.0f};
-                }
-
-                m_echoMesh.Colors().Update();
-                m_echoMesh.Draw();
+                m_echoMesh.Colors()[vertex] = {
+                    weight * m_shade[vertex][0],
+                    weight * m_shade[vertex][1],
+                    weight * m_shade[vertex][2],
+                    1.0f};
             }
-        }
-    }
-}
 
-void VideoEcho::DrawGammaAdjustment(float gammaAdj)
-{
-    m_echoMesh.UVs().Set({{0.0f, 0.0f},
-                          {1.0f, 0.0f},
-                          {0.0f, 1.0f},
-                          {1.0f, 1.0f}});
+            if (redraw == 0)
+            {
+                m_echoMesh.Update();
+            }
+            else
+            {
+                m_echoMesh.Colors().Update();
+            }
+            m_echoMesh.Draw();
 
-    Renderer::BlendMode::Set(true, Renderer::BlendMode::Function::One, Renderer::BlendMode::Function::Zero);
-
-    int const redrawCount = static_cast<int>(gammaAdj - 0.0001f) + 1;
-
-    for (int redraw = 0; redraw < redrawCount; redraw++)
-    {
-        float gamma;
-        if (redraw == redrawCount - 1)
-        {
-            gamma = gammaAdj - static_cast<float>(redraw);
-        }
-        else
-        {
-            gamma = 1.0f;
-        }
-
-        for (int vertex = 0; vertex < 4; vertex++)
-        {
-            m_echoMesh.Colors()[vertex] = {
-                gamma * m_shade[vertex][0],
-                gamma * m_shade[vertex][1],
-                gamma * m_shade[vertex][2],
-                1.0f};
-        }
-
-        m_echoMesh.Update();
-        m_echoMesh.Draw();
-
-        if (redraw == 0)
-        {
-            Renderer::BlendMode::Set(true, Renderer::BlendMode::Function::One, Renderer::BlendMode::Function::One);
+            if (pass == 0 && redraw == 0)
+            {
+                Renderer::BlendMode::SetBlendFunction(Renderer::BlendMode::Function::One, Renderer::BlendMode::Function::One);
+            }
         }
     }
 }
