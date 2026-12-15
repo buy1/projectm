@@ -23,16 +23,21 @@ Waveform::Waveform(PresetState& presetState)
 
 void Waveform::Draw(const PerFrameContext& presetPerFrameContext)
 {
-    m_mode = static_cast<WaveformMode>(m_presetState.waveMode % static_cast<int>(WaveformMode::Count));
-
-    if (!m_waveformMath)
+    // Per-frame code can change the wave mode, so the waveform math is recreated whenever it changes.
+    auto const mode = WaveformModeFromValue(*presetPerFrameContext.wave_mode);
+    if (!m_waveformMath || mode != m_mode)
     {
+        m_mode = mode;
         m_waveformMath = Waveforms::Factory::Create(m_mode);
         if (!m_waveformMath)
         {
             return;
         }
     }
+
+    bool const additiveWaves = *presetPerFrameContext.wave_additive > 0;
+    bool const waveDots = *presetPerFrameContext.wave_usedots > 0;
+    bool const waveThick = *presetPerFrameContext.wave_thick > 0;
 
 #ifndef USE_GLES
     glDisable(GL_LINE_SMOOTH);
@@ -45,7 +50,7 @@ void Waveform::Draw(const PerFrameContext& presetPerFrameContext)
     shader->SetUniformFloat("vertex_point_size", 1.0f);
 
     // Additive wave drawing (vice overwrite)
-    if (m_presetState.additiveWaves)
+    if (additiveWaves)
     {
         Renderer::BlendMode::Set(true, Renderer::BlendMode::Function::SourceAlpha, Renderer::BlendMode::Function::One);
     }
@@ -67,12 +72,12 @@ void Waveform::Draw(const PerFrameContext& presetPerFrameContext)
         MaximizeColors(presetPerFrameContext);
 
         // Always draw "thick" dots.
-        const auto iterations = m_presetState.waveThick || m_presetState.waveDots ? 4 : 1;
+        const auto iterations = waveThick || waveDots ? 4 : 1;
 
         const auto incrementX = 2.0f / static_cast<float>(m_presetState.renderContext.viewportSizeX);
         const auto incrementY = 2.0f / static_cast<float>(m_presetState.renderContext.viewportSizeY);
 
-        m_waveMesh.SetRenderPrimitiveType(m_presetState.waveDots
+        m_waveMesh.SetRenderPrimitiveType(waveDots
                                               ? Renderer::Mesh::PrimitiveType::Points
                                           : m_waveformMath->IsLoop()
                                               ? Renderer::Mesh::PrimitiveType::LineLoop

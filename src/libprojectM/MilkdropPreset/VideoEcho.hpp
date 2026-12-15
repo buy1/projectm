@@ -17,12 +17,21 @@ public:
 	VideoEcho() = delete;
     explicit VideoEcho(const PresetState& presetState);
 
-	void Draw();
+    /**
+     * @brief Draws the video echo or gamma adjustment effect.
+     * @param perFrameContext The per-frame context holding the current frame's echo and gamma values.
+     */
+    void Draw(const PerFrameContext& perFrameContext);
+
+    /**
+     * @brief Converts a (per-frame evaluated) echo orientation value into the range 0..3.
+     * @param value The echo orientation value, e.g. from the "echo_orient" per-frame variable.
+     * @return The echo orientation, 0 = normal, 1 = flip on x, 2 = flip on y, 3 = flip on both.
+     */
+    static auto EchoOrientationFromValue(double value) -> int;
 
 private:
-    void DrawVideoEcho();
-
-    void DrawGammaAdjustment();
+    void DrawVideoEcho(float videoEchoZoom, float videoEchoAlpha, int videoEchoOrientation, float gammaAdj);
 
     const PresetState& m_presetState; //!< The global preset state.
 

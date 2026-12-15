@@ -459,12 +459,12 @@ double ProjectM::GetFrameTime()
 
 void ProjectM::SetBeatSensitivity(float sensitivity)
 {
-    m_beatSensitivity = std::min(std::max(0.0f, sensitivity), 2.0f);
+    m_audioStorage.SetBeatSensitivity(sensitivity);
 }
 
 auto ProjectM::GetBeatSensitivity() const -> float
 {
-    return m_beatSensitivity;
+    return m_audioStorage.GetBeatSensitivity();
 }
 
 auto ProjectM::SoftCutDuration() const -> double
@@ -623,10 +623,7 @@ auto ProjectM::GetRenderContext() -> Renderer::RenderContext
     ctx.progress = static_cast<float>(m_timeKeeper->PresetProgressA());
     ctx.fps = static_cast<float>(m_targetFps);
     ctx.frame = m_frameCount;
-    ctx.aspectX = (m_windowHeight > m_windowWidth) ? static_cast<float>(m_windowWidth) / static_cast<float>(m_windowHeight) : 1.0f;
-    ctx.aspectY = (m_windowWidth > m_windowHeight) ? static_cast<float>(m_windowHeight) / static_cast<float>(m_windowWidth) : 1.0f;
-    ctx.invAspectX = 1.0f / ctx.aspectX;
-    ctx.invAspectY = 1.0f / ctx.aspectY;
+    ctx.SetAspectRatio(static_cast<int>(m_windowWidth), static_cast<int>(m_windowHeight), m_aspectCorrection);
 
     ctx.perPixelMeshX = static_cast<int>(m_meshX);
     ctx.perPixelMeshY = static_cast<int>(m_meshY);

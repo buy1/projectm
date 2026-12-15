@@ -46,6 +46,9 @@ extern "C" {
  * To capture the actual output, dump the contents of the main framebuffer after calling
  * @a projectm_render_frame() on the application side.
  *
+ * @note Not implemented as of projectM 4.2.0: this function is a no-op stub. No image is written,
+ *       regardless of the arguments.
+ *
  * @param instance The projectM instance handle.
  * @param output_file The filename to write the dump to or NULL.
  * @since 4.0.0

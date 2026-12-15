@@ -27,6 +27,9 @@ test_api_headers(TestMainAPIHeaders
         )
 
 add_executable(projectM-unittest
+        AspectCorrectionTest.cpp
+        BeatSensitivityTest.cpp
+        BlurTextureTest.cpp
         HLSLParserTest.cpp
         HLSLAlternateMultiplyTest.cpp
         HLSLModuloTest.cpp
@@ -34,6 +37,7 @@ add_executable(projectM-unittest
         EquationCompileErrorTest.cpp
         MilkdropShaderCommentParsingTest.cpp
         PCMTest.cpp
+        PerFrameStateConversionTest.cpp
         PresetFileParserTest.cpp
         UtilsTest.cpp
         WaveformAlignerTest.cpp

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "PerFrameContext.hpp"
 #include "PresetState.hpp"
 
 #include <Renderer/Mesh.hpp>
@@ -17,9 +18,10 @@ public:
     explicit Filters(const PresetState& presetState);
 
     /**
-     * @brief Applies the configured filters to the current output.
+     * @brief Applies the enabled filters to the current output.
+     * @param perFrameContext The per-frame context holding the current frame's filter flags.
      */
-    void Draw();
+    void Draw(const PerFrameContext& perFrameContext);
 
 private:
     void UpdateMesh();

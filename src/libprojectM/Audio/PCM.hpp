@@ -72,6 +72,23 @@ public:
      */
     auto GetFrameAudioData() const -> FrameAudioData;
 
+    /**
+     * @brief Sets the beat sensitivity applied to the beat detection values.
+     *
+     * @see projectm_set_beat_sensitivity() for scaling and input handling.
+     * @param sensitivity The new beat sensitivity.
+     */
+    void SetBeatSensitivity(float sensitivity);
+
+    /**
+     * @brief Returns the beat sensitivity applied to the beat detection values.
+     * @return The current beat sensitivity, in the range [0.0, 2.0].
+     */
+    auto GetBeatSensitivity() const -> float;
+
+    static constexpr float MinBeatSensitivity{0.0f}; //!< Lowest allowed beat sensitivity, removing any reaction to beats.
+    static constexpr float MaxBeatSensitivity{2.0f}; //!< Highest allowed beat sensitivity.
+
 private:
     template<
         int signalAmplitude,
@@ -114,6 +131,8 @@ private:
     Loudness m_bass{Loudness::Band::Bass};       //!< Beat detection/volume for the "bass" band.
     Loudness m_middles{Loudness::Band::Middles}; //!< Beat detection/volume for the "middles" band.
     Loudness m_treble{Loudness::Band::Treble};   //!< Beat detection/volume for the "treble" band.
+
+    float m_beatSensitivity{1.0f}; //!< Multiplier applied to the beat detection values' deviation from 1.0.
 };
 
 } // namespace Audio

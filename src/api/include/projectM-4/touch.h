@@ -4,6 +4,9 @@
  * @brief Touch-related functions to add random waveforms.
  * @since 4.0.0
  *
+ * @note The touch functions are not implemented as of projectM 4.2.0. They are no-op stubs kept
+ *       for API compatibility: calling them is safe, but has no effect.
+ *
  * projectM -- Milkdrop-esque visualisation SDK
  * Copyright (C)2003-2024 projectM Team
  *
@@ -44,6 +47,7 @@ extern "C" {
  * @param y The y coordinate of the touch event.
  * @param pressure  The amount of pressure applied in a range from 0.0 to 1.0.
  * @param touch_type The waveform type that will be rendered on touch.
+ * @note Not implemented as of projectM 4.2.0: this function is a no-op stub and has no effect.
  * @since 4.0.0
  */
 PROJECTM_EXPORT void projectm_touch(projectm_handle instance, float x, float y,
@@ -55,6 +59,7 @@ PROJECTM_EXPORT void projectm_touch(projectm_handle instance, float x, float y,
  * @param x The x coordinate of the drag.
  * @param y the y coordinate of the drag.
  * @param pressure The amount of pressure applied in a range from 0.0 to 1.0.
+ * @note Not implemented as of projectM 4.2.0: this function is a no-op stub and has no effect.
  * @since 4.0.0
  */
 PROJECTM_EXPORT void projectm_touch_drag(projectm_handle instance, float x, float y, int pressure);
@@ -64,6 +69,7 @@ PROJECTM_EXPORT void projectm_touch_drag(projectm_handle instance, float x, floa
  * @param instance The projectM instance handle.
  * @param x The last known x touch coordinate.
  * @param y The last known y touch coordinate.
+ * @note Not implemented as of projectM 4.2.0: this function is a no-op stub and has no effect.
  * @since 4.0.0
  */
 PROJECTM_EXPORT void projectm_touch_destroy(projectm_handle instance, float x, float y);
@@ -74,6 +80,7 @@ PROJECTM_EXPORT void projectm_touch_destroy(projectm_handle instance, float x, f
  * Preset-defined waveforms will still be displayed.
  *
  * @param instance The projectM instance handle.
+ * @note Not implemented as of projectM 4.2.0: this function is a no-op stub and has no effect.
  * @since 4.0.0
  */
 PROJECTM_EXPORT void projectm_touch_destroy_all(projectm_handle instance);

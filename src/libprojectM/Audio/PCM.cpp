@@ -1,5 +1,7 @@
 #include "Audio/PCM.hpp"
 
+#include <algorithm>
+#include <cmath>
 #include <mutex>
 
 namespace libprojectM {
@@ -89,18 +91,38 @@ auto PCM::GetFrameAudioData() const -> FrameAudioData
     std::copy(m_spectrumL.begin(), m_spectrumL.begin() + SpectrumSamples, data.spectrumLeft.begin());
     std::copy(m_spectrumR.begin(), m_spectrumR.begin() + SpectrumSamples, data.spectrumRight.begin());
 
-    data.bass = m_bass.CurrentRelative();
-    data.mid = m_middles.CurrentRelative();
-    data.treb = m_treble.CurrentRelative();
+    // Beat sensitivity scales the deviation from the neutral value 1.0, so steady audio always reports 1.0.
+    auto const applySensitivity = [this](float value) {
+        return 1.0f + (value - 1.0f) * m_beatSensitivity;
+    };
 
-    data.bassAtt = m_bass.AverageRelative();
-    data.midAtt = m_middles.AverageRelative();
-    data.trebAtt = m_treble.AverageRelative();
+    data.bass = applySensitivity(m_bass.CurrentRelative());
+    data.mid = applySensitivity(m_middles.CurrentRelative());
+    data.treb = applySensitivity(m_treble.CurrentRelative());
 
-    data.vol = (data.bass + data.mid + data.treb) * 0.333f;
-    data.volAtt = (data.bassAtt + data.midAtt + data.trebAtt) * 0.333f;
+    data.bassAtt = applySensitivity(m_bass.AverageRelative());
+    data.midAtt = applySensitivity(m_middles.AverageRelative());
+    data.trebAtt = applySensitivity(m_treble.AverageRelative());
+
+    data.vol = (data.bass + data.mid + data.treb) / 3.0f;
+    data.volAtt = (data.bassAtt + data.midAtt + data.trebAtt) / 3.0f;
 
     return data;
+}
+
+void PCM::SetBeatSensitivity(float sensitivity)
+{
+    if (std::isnan(sensitivity))
+    {
+        return;
+    }
+
+    m_beatSensitivity = std::min(std::max(MinBeatSensitivity, sensitivity), MaxBeatSensitivity);
+}
+
+auto PCM::GetBeatSensitivity() const -> float
+{
+    return m_beatSensitivity;
 }
 
 void PCM::UpdateSpectrum(const WaveformBuffer& waveformData, SpectrumBuffer& spectrumData)

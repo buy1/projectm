@@ -84,10 +84,18 @@ PROJECTM_EXPORT double projectm_get_last_frame_time(projectm_handle instance);
 /**
  * @brief Sets the beat sensitivity.
  *
- * The beat sensitivity to be used.
+ * The beat sensitivity scales the beat detection values passed to presets (bass, mid, treb and vol,
+ * including their attenuated "_att" variants), and with them how strongly presets react to the audio.
+ * These values are relative to the recent average loudness, so 1.0 is their neutral value. The sensitivity
+ * multiplies their deviation from 1.0: 1.0 passes the detected values through unchanged, lower values make
+ * presets react less, and values above 1.0 amplify the reaction. At 0.0 all beat values stay
+ * at 1.0. Waveform and spectrum data are unaffected. Because volume changes trigger hard cuts,
+ * sensitivity also affects how easily hard cuts happen.
+ *
+ * The value is clamped to the range 0.0 to 2.0. NaN is ignored and keeps the current setting.
  *
  * @param instance The projectM instance handle.
- * @param sensitivity The sensitivity setting. Default: 1.0
+ * @param sensitivity The sensitivity setting, from 0.0 to 2.0. Default: 1.0
  * @since 4.0.0
  */
 PROJECTM_EXPORT void projectm_set_beat_sensitivity(projectm_handle instance, float sensitivity);
@@ -280,10 +288,11 @@ PROJECTM_EXPORT void projectm_set_fps(projectm_handle instance, int32_t fps);
 PROJECTM_EXPORT int32_t projectm_get_fps(projectm_handle instance);
 
 /**
- * @brief Enabled or disables aspect ratio correction in presets that support it.
+ * @brief Enables or disables aspect ratio correction in presets that support it.
  *
- * This sets a flag presets can use to aspect-correct rendered shapes, which otherwise would
- * be distorted if the viewport isn't exactly square.
+ * When enabled, presets aspect-correct rendered shapes, which otherwise would be distorted if
+ * the viewport isn't exactly square. When disabled, the aspect values presets see (aspectx and
+ * aspecty) are 1.0 and the output is stretched to fill the viewport.
  *
  * @param instance The projectM instance handle.
  * @param enabled True to enable aspect correction, false to disable it. Default: true
