@@ -57,7 +57,7 @@ exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
 # Setup the exhale extension
 exhale_args = {
     # These arguments are required
-    "containmentFolder":     "../../projectm/docs/api",
+    "containmentFolder":     os.path.join(os.path.dirname(os.path.abspath(__file__)), "api"),
     "rootFileName":          "library_root.rst",
     "doxygenStripFromPath":  "..",
     # Heavily encouraged optional argument (see docs)
