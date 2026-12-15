@@ -88,9 +88,9 @@ PROJECTM_EXPORT double projectm_get_last_frame_time(projectm_handle instance);
  * including their attenuated "_att" variants), and with them how strongly presets react to the audio.
  * These values are relative to the recent average loudness, so 1.0 is their neutral value. The sensitivity
  * multiplies their deviation from 1.0: 1.0 passes the detected values through unchanged, lower values make
- * presets react less, with 0.0 removing any reaction (all values stay at 1.0), and values above 1.0
- * exaggerate the reaction. As hard cuts are triggered by changes in volume, the setting also affects
- * how easily hard cuts happen.
+ * presets react less, and values above 1.0 amplify the reaction. At 0.0 all beat values stay
+ * at 1.0. Waveform and spectrum data are unaffected. Because volume changes trigger hard cuts,
+ * sensitivity also affects how easily hard cuts happen.
  *
  * The value is clamped to the range 0.0 to 2.0. NaN is ignored and keeps the current setting.
  *
@@ -288,7 +288,7 @@ PROJECTM_EXPORT void projectm_set_fps(projectm_handle instance, int32_t fps);
 PROJECTM_EXPORT int32_t projectm_get_fps(projectm_handle instance);
 
 /**
- * @brief Enabled or disables aspect ratio correction in presets that support it.
+ * @brief Enables or disables aspect ratio correction in presets that support it.
  *
  * When enabled, presets aspect-correct rendered shapes, which otherwise would be distorted if
  * the viewport isn't exactly square. When disabled, the aspect values presets see (aspectx and

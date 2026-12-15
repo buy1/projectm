@@ -75,13 +75,7 @@ public:
     /**
      * @brief Sets the beat sensitivity applied to the beat detection values.
      *
-     * The bass, mid, treb and vol values and their attenuated variants returned by GetFrameAudioData()
-     * keep 1.0 as their neutral value, and their deviation from 1.0 is multiplied by this value. 1.0 passes
-     * the detected values through unchanged, lower values make presets react less to the audio, with 0.0
-     * removing any reaction (all values stay at 1.0), and higher values exaggerate it.
-     *
-     * The value is clamped to the range [0.0, 2.0]. NaN is ignored and keeps the current value.
-     *
+     * @see projectm_set_beat_sensitivity() for scaling and input handling.
      * @param sensitivity The new beat sensitivity.
      */
     void SetBeatSensitivity(float sensitivity);
